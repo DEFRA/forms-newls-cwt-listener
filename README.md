@@ -100,24 +100,26 @@ npm start
 
 ### Environment variables
 
-| Variable                          | Description                                                               | Default                 |
-| :-------------------------------- | :------------------------------------------------------------------------ | :---------------------- |
-| `UNIVERSITY_API_URL`              | URL of the CWT API endpoint                                               | —                       |
-| `UNIVERSITY_API_KEY`              | API key for authenticating with the CWT API                               | —                       |
-| `UNIVERSITY_API_HEALTH_CHECK_URL` | Health check URL for the CWT API                                          | —                       |
-| `MAPPINGS_DIR`                    | Directory containing the `*.mapping.json` files                           | `mappings`              |
-| `EVENTS_SQS_QUEUE_URL`            | SQS queue URL for form submission events                                  | —                       |
-| `EVENTS_SQS_DLQ_ARN`              | ARN of the dead-letter queue, used for redrive                            | —                       |
-| `SQS_ENDPOINT`                    | SQS endpoint override (for local development)                             | —                       |
-| `AWS_REGION`                      | AWS region                                                                | `eu-west-2`             |
-| `RECEIVE_MESSAGE_TIMEOUT_MS`      | Wait time between polls in milliseconds                                   | `30000`                 |
-| `SQS_MAX_NUMBER_OF_MESSAGES`      | Max messages to receive at once (max 10)                                  | `10`                    |
-| `SQS_VISIBILITY_TIMEOUT`          | Seconds a message is hidden after retrieval                               | `30`                    |
-| `CONCURRENT_COROUTINES`           | Number of concurrent polling coroutines                                   | `1`                     |
-| `ENTITLEMENT_URL`                 | Forms entitlements API URL, resolves the scopes of admin endpoint callers | `http://localhost:3004` |
-| `OIDC_JWKS_URI`                   | OIDC JSON web key set URI                                                 | Defra tenant            |
-| `OIDC_VERIFY_AUD`                 | Audience for verifying the OIDC JWT                                       | Defra tenant            |
-| `OIDC_VERIFY_ISS`                 | Issuer for verifying the OIDC JWT                                         | Defra tenant            |
+| Variable                                     | Description                                                               | Default                 |
+| :------------------------------------------- | :------------------------------------------------------------------------ | :---------------------- |
+| `UNIVERSITY_API_URL`                         | URL of the CWT API endpoint                                               | —                       |
+| `UNIVERSITY_API_KEY`                         | API key for authenticating with the CWT API                               | —                       |
+| `UNIVERSITY_API_HEALTH_CHECK_URL`            | Health check URL for the CWT API                                          | —                       |
+| `DESTINATION_HEALTH_CHECK_INTERVAL_MS`       | Milliseconds between destination health checks while all are healthy      | `300000`                |
+| `DESTINATION_HEALTH_CHECK_RETRY_INTERVAL_MS` | Milliseconds between destination health checks while any is unhealthy     | `60000`                 |
+| `MAPPINGS_DIR`                               | Directory containing the `*.mapping.json` files                           | `mappings`              |
+| `EVENTS_SQS_QUEUE_URL`                       | SQS queue URL for form submission events                                  | —                       |
+| `EVENTS_SQS_DLQ_ARN`                         | ARN of the dead-letter queue, used for redrive                            | —                       |
+| `SQS_ENDPOINT`                               | SQS endpoint override (for local development)                             | —                       |
+| `AWS_REGION`                                 | AWS region                                                                | `eu-west-2`             |
+| `RECEIVE_MESSAGE_TIMEOUT_MS`                 | Wait time between polls in milliseconds                                   | `30000`                 |
+| `SQS_MAX_NUMBER_OF_MESSAGES`                 | Max messages to receive at once (max 10)                                  | `10`                    |
+| `SQS_VISIBILITY_TIMEOUT`                     | Seconds a message is hidden after retrieval                               | `30`                    |
+| `CONCURRENT_COROUTINES`                      | Number of concurrent polling coroutines                                   | `1`                     |
+| `ENTITLEMENT_URL`                            | Forms entitlements API URL, resolves the scopes of admin endpoint callers | `http://localhost:3004` |
+| `OIDC_JWKS_URI`                              | OIDC JSON web key set URI                                                 | Defra tenant            |
+| `OIDC_VERIFY_AUD`                            | Audience for verifying the OIDC JWT                                       | Defra tenant            |
+| `OIDC_VERIFY_ISS`                            | Issuer for verifying the OIDC JWT                                         | Defra tenant            |
 
 ### SQS queue configuration
 
@@ -138,16 +140,26 @@ SQS Queue
 
 Mapping behaviour is declared in the JSON mapping files under `mappings/`; see the [mapping engine docs](docs/mapping-system/README.md).
 
+## Destination health checks
+
+The service checks the health of every destination that has a health check URL configured (for example `UNIVERSITY_API_HEALTH_CHECK_URL`) on a schedule, separately from the `/health` endpoint. An unavailable destination therefore does not cause the platform to mark this service as unhealthy or restart it.
+
+- The first check runs when the server starts.
+- While every destination is healthy, checks run every `DESTINATION_HEALTH_CHECK_INTERVAL_MS` (default 5 minutes).
+- When a destination fails its check, an error is logged and checks run every `DESTINATION_HEALTH_CHECK_RETRY_INTERVAL_MS` (default 1 minute) until every destination is healthy again. A message is logged when a destination recovers.
+
+The scheduling is in `src/tasks/destination-health-monitor.js`, and the check itself is in `src/service/destination-health.js`.
+
 ## API endpoints
 
-| Endpoint                                       | Description                                                                                                       |
-| :--------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
-| `GET: /health`                                 | Health check — also verifies the target CWT API is reachable when `UNIVERSITY_API_HEALTH_CHECK_URL` is configured |
-| `GET: /admin/deadletter/view`                  | List the messages currently on the dead-letter queue                                                              |
-| `GET: /admin/deadletter/view/{messageId}`      | Fetch one dead-letter queue message by its SQS message id                                                         |
-| `POST: /admin/deadletter/redrive`              | Move all dead-letter queue messages back to the main queue                                                        |
-| `POST: /admin/deadletter/resubmit/{messageId}` | Send the supplied `{ "messageJson": … }` body to the main queue as a new message                                  |
-| `DELETE: /admin/deadletter/{messageId}`        | Delete one message from the dead-letter queue                                                                     |
+| Endpoint                                       | Description                                                                                                                                        |
+| :--------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET: /health`                                 | Health check — returns 200 when this service is running. It does not call the CWT API; see [Destination health checks](#destination-health-checks) |
+| `GET: /admin/deadletter/view`                  | List the messages currently on the dead-letter queue                                                                                               |
+| `GET: /admin/deadletter/view/{messageId}`      | Fetch one dead-letter queue message by its SQS message id                                                                                          |
+| `POST: /admin/deadletter/redrive`              | Move all dead-letter queue messages back to the main queue                                                                                         |
+| `POST: /admin/deadletter/resubmit/{messageId}` | Send the supplied `{ "messageJson": … }` body to the main queue as a new message                                                                   |
+| `DELETE: /admin/deadletter/{messageId}`        | Delete one message from the dead-letter queue                                                                                                      |
 
 The `/admin/deadletter` endpoints require an Azure OIDC bearer token whose user holds the `dead-letter-queues` scope in the entitlements API. The `view`, `view/{messageId}` and `DELETE` endpoints accept optional `visibilityTimeout` and `waitTimeSeconds` query parameters (both default to 3 seconds).
 

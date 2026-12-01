@@ -26,19 +26,22 @@ A submission normally becomes one API call. A mapping may declare an `expand` bl
 
 The service requires the following environment variables:
 
-| Variable                                | Description                                | Default    |
-| --------------------------------------- | ------------------------------------------ | ---------- |
-| `EVENTS_SQS_QUEUE_URL`                  | SQS queue URL to poll                      | -          |
-| `UNIVERSITY_API_URL`                    | Downstream API endpoint                    | -          |
-| `UNIVERSITY_API_RETRY_MAX_ATTEMPTS`     | Attempts per API call, including the first | `3`        |
-| `UNIVERSITY_API_RETRY_INITIAL_DELAY_MS` | Back-off before the second attempt         | `500`      |
-| `UNIVERSITY_API_RETRY_MAX_DELAY_MS`     | Ceiling on the back-off                    | `10000`    |
-| `MAPPINGS_DIR`                          | Directory of `*.mapping.json` files        | `mappings` |
-| `RECEIVE_MESSAGE_TIMEOUT_MS`            | Polling interval (ms)                      | `30000`    |
-| `SQS_MAX_NUMBER_OF_MESSAGES`            | Max messages per poll                      | `10`       |
-| `SQS_VISIBILITY_TIMEOUT`                | Visibility timeout (seconds)               | `30`       |
-| `CONCURRENT_COROUTINES`                 | Number of parallel polling tasks           | `1`        |
-| `LOG_LEVEL`                             | Logging level                              | `info`     |
+| Variable                                     | Description                                            | Default    |
+| -------------------------------------------- | ------------------------------------------------------ | ---------- |
+| `EVENTS_SQS_QUEUE_URL`                       | SQS queue URL to poll                                  | -          |
+| `UNIVERSITY_API_URL`                         | Downstream API endpoint                                | -          |
+| `UNIVERSITY_API_RETRY_MAX_ATTEMPTS`          | Attempts per API call, including the first             | `3`        |
+| `UNIVERSITY_API_RETRY_INITIAL_DELAY_MS`      | Back-off before the second attempt                     | `500`      |
+| `UNIVERSITY_API_RETRY_MAX_DELAY_MS`          | Ceiling on the back-off                                | `10000`    |
+| `UNIVERSITY_API_HEALTH_CHECK_URL`            | Downstream API health check URL                        | -          |
+| `DESTINATION_HEALTH_CHECK_INTERVAL_MS`       | Destination health check interval (ms) while healthy   | `300000`   |
+| `DESTINATION_HEALTH_CHECK_RETRY_INTERVAL_MS` | Destination health check interval (ms) while unhealthy | `60000`    |
+| `MAPPINGS_DIR`                               | Directory of `*.mapping.json` files                    | `mappings` |
+| `RECEIVE_MESSAGE_TIMEOUT_MS`                 | Polling interval (ms)                                  | `30000`    |
+| `SQS_MAX_NUMBER_OF_MESSAGES`                 | Max messages per poll                                  | `10`       |
+| `SQS_VISIBILITY_TIMEOUT`                     | Visibility timeout (seconds)                           | `30`       |
+| `CONCURRENT_COROUTINES`                      | Number of parallel polling tasks                       | `1`        |
+| `LOG_LEVEL`                                  | Logging level                                          | `info`     |
 
 ## Running locally
 
