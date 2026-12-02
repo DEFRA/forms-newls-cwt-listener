@@ -17,6 +17,9 @@ const DEFAULT_RETRY_MAX_ATTEMPTS = 3
 const DEFAULT_RETRY_INITIAL_DELAY_MS = 500
 const DEFAULT_RETRY_MAX_DELAY_MS = 10000
 
+const DEFAULT_HEALTH_CHECK_INTERVAL_MS = 5 * 60 * 1000
+const DEFAULT_HEALTH_CHECK_RETRY_INTERVAL_MS = 60 * 1000
+
 /**
  * Builds the config block for a destination that mapping files may name in
  * their "destination". Each destination brings its own address, credential and
@@ -232,6 +235,24 @@ const config = convict({
       envPrefix: 'UNIVERSITY_API',
       handler: 'jsonFormData'
     })
+  },
+
+  /**
+   * Periodic health check of the destinations that have a health check URL
+   */
+  destinationHealthCheck: {
+    intervalMs: {
+      doc: 'Delay in milliseconds between destination health checks while every destination is healthy',
+      format: 'nat',
+      default: DEFAULT_HEALTH_CHECK_INTERVAL_MS,
+      env: 'DESTINATION_HEALTH_CHECK_INTERVAL_MS'
+    },
+    retryIntervalMs: {
+      doc: 'Delay in milliseconds between destination health checks while any destination is unhealthy',
+      format: 'nat',
+      default: DEFAULT_HEALTH_CHECK_RETRY_INTERVAL_MS,
+      env: 'DESTINATION_HEALTH_CHECK_RETRY_INTERVAL_MS'
+    }
   },
 
   /**

@@ -173,9 +173,15 @@ Set this to **longer than the expected execution time** of the mapping and API c
 
 The service exposes a `GET /health` endpoint:
 
-- Returns `200 OK` with `{ message: 'success' }` when healthy
-- Use for Kubernetes liveness/readiness probes
-- Use for load balancer health checks
+- Returns `200 OK` with `{ message: 'success' }` when the service is running
+- Does not call any destination API, so an unavailable destination does not cause the service to be restarted
+- Use for container and load balancer health checks
+
+The destination APIs are checked separately by a scheduled task (`src/tasks/destination-health-monitor.js`), started when the server starts:
+
+- Every destination with a health check URL is called every 5 minutes by default (`DESTINATION_HEALTH_CHECK_INTERVAL_MS`)
+- If a destination fails, an error is logged and the check runs every minute (`DESTINATION_HEALTH_CHECK_RETRY_INTERVAL_MS`) until all destinations are healthy again
+- A message is logged when a destination recovers
 
 ## Error handling
 
