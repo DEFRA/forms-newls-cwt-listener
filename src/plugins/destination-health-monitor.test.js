@@ -1,8 +1,10 @@
 import Hapi from '@hapi/hapi'
 
+import { logHealthCheckUrls } from '../service/destination-health.js'
 import { DestinationHealthMonitor } from '../tasks/destination-health-monitor.js'
 import { destinationHealthMonitor } from './destination-health-monitor.js'
 
+vi.mock('../service/destination-health.js')
 vi.mock('../tasks/destination-health-monitor.js')
 
 describe('destinationHealthMonitor plugin', () => {
@@ -24,6 +26,7 @@ describe('destinationHealthMonitor plugin', () => {
     const monitor = vi.mocked(DestinationHealthMonitor).mock.instances[0]
 
     expect(monitor.start).not.toHaveBeenCalled()
+    expect(logHealthCheckUrls).not.toHaveBeenCalled()
 
     await server.stop()
   })
@@ -37,6 +40,7 @@ describe('destinationHealthMonitor plugin', () => {
     await server.start()
 
     expect(monitor.start).toHaveBeenCalledTimes(1)
+    expect(logHealthCheckUrls).toHaveBeenCalledTimes(1)
 
     await server.stop()
 

@@ -1,4 +1,5 @@
 import { config } from '../config.js'
+import { logHealthCheckUrls } from '../service/destination-health.js'
 import { DestinationHealthMonitor } from '../tasks/destination-health-monitor.js'
 
 /**
@@ -22,6 +23,7 @@ export const destinationHealthMonitor = {
       })
 
       server.ext('onPostStart', () => {
+        logHealthCheckUrls()
         monitor.start()
       })
 

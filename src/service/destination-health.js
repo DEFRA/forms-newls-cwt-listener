@@ -1,8 +1,11 @@
 import { getErrorMessage } from '../common/helpers/error-message.js'
+import { createLogger } from '../common/helpers/logging/logger.js'
 import {
   getConfiguredDestinationNames,
   getDestinationSettings
 } from './transmitters/destination-config.js'
+
+const logger = createLogger()
 
 const HEALTH_CHECK_TIMEOUT_MS = 5000
 
@@ -57,6 +60,21 @@ export function checkAllDestinations() {
     .filter((destination) => destination.healthCheckUrl)
 
   return Promise.all(destinations.map(checkDestination))
+}
+
+/**
+ * Logs the health check URL of every configured destination, or that none is
+ * set. Intended to be called once at startup, to confirm which URLs the
+ * deployed configuration provides.
+ */
+export function logHealthCheckUrls() {
+  for (const name of getConfiguredDestinationNames()) {
+    const { healthCheckUrl } = getDestinationSettings(name)
+
+    logger.info(
+      `Destination "${name}" health check URL: ${healthCheckUrl ?? 'not set'}`
+    )
+  }
 }
 
 /**
