@@ -1,4 +1,8 @@
-import { checkAllDestinations, checkDestination } from './destination-health.js'
+import {
+  checkAllDestinations,
+  checkDestination,
+  logHealthCheckUrls
+} from './destination-health.js'
 import { jsonFormDataHandler } from './transmitters/handlers/json-form-data.js'
 import {
   getConfiguredDestinationNames,
@@ -6,6 +10,14 @@ import {
 } from './transmitters/destination-config.js'
 
 vi.mock('./transmitters/destination-config.js')
+
+const mockLoggerInfo = vi.fn()
+
+vi.mock('../common/helpers/logging/logger.js', () => ({
+  createLogger: () => ({
+    info: (/** @type {string} */ message) => mockLoggerInfo(message)
+  })
+}))
 
 const mockFetch = vi.fn()
 
@@ -125,6 +137,30 @@ describe('Destination health', () => {
 
       expect(mockFetch).not.toHaveBeenCalled()
       expect(results).toEqual([])
+    })
+  })
+
+  describe('logHealthCheckUrls', () => {
+    test('logs the health check URL of each destination, or that none is set', () => {
+      vi.mocked(getConfiguredDestinationNames).mockReturnValue([
+        'universityApi',
+        'otherApi'
+      ])
+      vi.mocked(getDestinationSettings).mockImplementation((name) =>
+        name === 'universityApi'
+          ? destination(name, 'http://example.com/health-check')
+          : destination(name, null)
+      )
+
+      logHealthCheckUrls()
+
+      expect(mockLoggerInfo).toHaveBeenCalledWith(
+        'Destination "universityApi" health check URL: http://example.com/health-check'
+      )
+      expect(mockLoggerInfo).toHaveBeenCalledWith(
+        'Destination "otherApi" health check URL: not set'
+      )
+      expect(mockFetch).not.toHaveBeenCalled()
     })
   })
 })
