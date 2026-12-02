@@ -10,7 +10,7 @@ const logger = createLogger()
  * @typedef {object} DestinationHealthMonitorOptions
  * @property {number} intervalMs - Delay between checks while every destination is healthy
  * @property {number} retryIntervalMs - Delay between checks while any destination is unhealthy
- * @property {() => Promise<import('../service/destination-health.js').DestinationHealthResult[]>} [check] - The check to run, replaceable for testing
+ * @property {() => Promise<DestinationHealthResult[]>} [check] - The check to run, replaceable for testing
  */
 
 /**
@@ -162,3 +162,7 @@ export class DestinationHealthMonitor {
     this.timer.unref()
   }
 }
+
+/**
+ * @import { DestinationHealthResult } from '../service/destination-health.js'
+ */

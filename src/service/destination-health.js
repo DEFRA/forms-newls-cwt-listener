@@ -7,10 +7,6 @@ import {
 const HEALTH_CHECK_TIMEOUT_MS = 5000
 
 /**
- * @typedef {import('./transmitters/destination-config.js').DestinationSettings} DestinationSettings
- */
-
-/**
  * @typedef {object} DestinationHealthResult
  * @property {string} name - The destination name
  * @property {boolean} healthy - Whether the destination's health check passed
@@ -62,3 +58,7 @@ export function checkAllDestinations() {
 
   return Promise.all(destinations.map(checkDestination))
 }
+
+/**
+ * @import { DestinationSettings } from './transmitters/destination-config.js'
+ */

@@ -12,7 +12,7 @@ const mockFetch = vi.fn()
 /**
  * @param {string} name
  * @param {string | null} healthCheckUrl
- * @returns {import('./transmitters/destination-config.js').DestinationSettings}
+ * @returns {DestinationSettings}
  */
 function destination(name, healthCheckUrl) {
   return {
@@ -128,3 +128,7 @@ describe('Destination health', () => {
     })
   })
 })
+
+/**
+ * @import { DestinationSettings } from './transmitters/destination-config.js'
+ */

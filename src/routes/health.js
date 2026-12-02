@@ -4,7 +4,7 @@
  * schedule by the destination health monitor, so an unavailable destination
  * does not cause the platform to restart this service.
  */
-/** @type {import('@hapi/hapi').ServerRoute} */
+/** @type {ServerRoute} */
 const health = {
   method: 'GET',
   path: '/health',
@@ -17,3 +17,7 @@ const health = {
 }
 
 export { health }
+
+/**
+ * @import { ServerRoute } from '@hapi/hapi'
+ */
