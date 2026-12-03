@@ -30,6 +30,7 @@ The service currently handles three Natural England protected sites consultation
 - **Automatic retry** - Individual API calls retry transient errors with exponential back-off; failed messages then remain in the queue and are retried based on SQS visibility timeout configuration
 - **Schema validation** - All incoming messages are validated against the Defra Forms submission schema before processing
 - **Health check endpoint** - Exposes `/health` for container orchestration and load balancer probes
+- **Destination health checks** - Calls each destination API's health check URL on a schedule and logs an error when one is unavailable
 
 ## What's included
 
